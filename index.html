@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>My Age &amp; Birthday</title>
+<meta name="claude:search" content="An age calculator and birthday countdown with a calendar for any year, saved custom countdowns, a current month view, life statistics. Enter a date of birth once; this browser remembers it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+
+<meta name="theme-color" content="#c51f67">
+
+<style>
+:root{--pink:#c51f67;--pink-dark:#94164d;--ink:#251c22;--muted:#777078;--bg:#fff0f2;--card:#fff;--shadow:0 12px 30px rgba(91,39,61,.10)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input{font:inherit}.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:35px}
+.hero{height:270px;position:relative;overflow:hidden;padding:38px 24px;color:white;background:linear-gradient(180deg,#4f83b6,#9bc7e6 65%,#e9f4ff);border-radius:0 0 30px 30px}
+.hero:before{content:"";position:absolute;left:-8%;right:-8%;bottom:0;height:115px;background:#f8fbff;border-radius:50% 50% 0 0/35% 35% 0 0;box-shadow:0 -24px 0 rgba(255,255,255,.28)}
+.sun{position:absolute;right:28px;top:32px;width:70px;height:70px;border-radius:50%;background:#fff4cc;box-shadow:0 0 0 13px rgba(255,255,255,.18)}
+.cloud{position:absolute;background:#fff;border-radius:30px;height:16px;opacity:.9}.c1{width:70px;right:110px;top:20px}.c2{width:55px;left:48%;top:100px}.c3{width:82px;right:8px;top:132px}
+.hero h1{position:relative;margin:0;font-size:clamp(30px,7vw,46px);line-height:1.1;font-weight:900;letter-spacing:-1px;text-shadow:0 2px 2px #31577b55}
+.hero p{position:relative;margin-top:14px;font-weight:600;font-size:15px;text-shadow:0 1px 2px #31577b55}
+.hills{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:space-around;align-items:end;z-index:1}
+.flower{font-size:30px;filter:drop-shadow(0 2px 1px #8884)}
+main{padding:24px 20px}.section-title{font-size:clamp(22px,5vw,30px);font-weight:950;color:var(--pink-dark);margin:26px 0 16px;letter-spacing:-.5px}
+.age-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.age-box,.stat,.dob-card{background:var(--card);border-radius:26px;box-shadow:var(--shadow)}
+.age-box{text-align:center;padding:24px 8px 20px;min-width:0}
+.age-box strong{display:block;color:var(--pink);font-size:clamp(34px,8vw,54px);font-weight:950;line-height:1.2}
+.age-box span{display:block;margin-top:10px;font-size:clamp(14px,3.5vw,20px);font-weight:650}
+.countdown{background:#202126;border-radius:30px;padding:18px 14px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;color:white;box-shadow:var(--shadow)}
+.time-unit{text-align:center;min-width:0}.time-unit strong{display:block;background:white;color:#21191e;border-radius:20px;padding:17px 2px;font-size:clamp(25px,7vw,43px);font-weight:950;line-height:1.2;overflow:hidden}
+.time-unit span{display:block;color:#ddd;font-size:12px;letter-spacing:1px;margin-top:10px;font-weight:700}
+.progress{height:12px;background:#f4e8ec;border:1px solid #c8b8bf;border-radius:20px;overflow:hidden;margin:26px 0 14px}
+.progress>div{height:100%;width:0;background:var(--pink);border-radius:20px;transition:width .4s}
+.note{font-size:16px;color:var(--muted);font-weight:600;line-height:1.5}
+.dob-card{padding:24px;margin-bottom:14px}.dob-date{font-size:clamp(23px,5.5vw,34px);font-weight:900;color:var(--pink);line-height:1.25}.eyebrow{color:#858087;font-weight:750;font-size:14px;margin-top:8px;letter-spacing:.4px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.stat{padding:22px 20px;min-height:125px;display:flex;flex-direction:column;justify-content:center}
+.stat strong{font-size:clamp(26px,6vw,39px);font-weight:950;color:var(--pink);line-height:1.2;overflow-wrap:anywhere}
+.stat span{font-size:13px;color:#777;font-weight:750;margin-top:9px;letter-spacing:.2px}
+.next-card{background:var(--pink);color:white;border-radius:28px;padding:24px;margin:18px 0;box-shadow:var(--shadow)}
+.next-card strong{display:block;font-size:clamp(23px,5.5vw,34px);line-height:1.3;font-weight:950}
+.next-card span{display:block;margin-top:8px;font-size:13px;font-weight:800;letter-spacing:.6px;color:#ffe1ed}
+.actions{display:flex;gap:10px;margin:18px 0}
+.btn{border:0;border-radius:16px;padding:14px 17px;font-weight:800;cursor:pointer}
+.btn-primary{background:var(--pink);color:white;flex:1}.btn-light{background:white;color:var(--ink);border:1px solid #eadde2;flex:1}
+.tabs{position:sticky;bottom:12px;background:#fff;border-radius:50px;padding:6px;display:flex;gap:5px;box-shadow:0 8px 28px #5b273d25;z-index:4;margin:28px auto 0;max-width:520px}
+.tab{flex:1;border:0;background:transparent;padding:13px 8px;border-radius:40px;font-weight:800;color:#302930;cursor:pointer}
+.tab.active{background:var(--pink);color:white}
+.panel{display:none}.panel.active{display:block}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.calendar-head button{border:0;background:white;border-radius:12px;padding:10px 14px;font-weight:800}
+.calendar-title{font-size:20px;font-weight:900;color:var(--pink-dark)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:white;padding:12px;border-radius:20px;box-shadow:var(--shadow)}
+.day-name,.day{min-height:39px;display:grid;place-items:center;border-radius:10px;font-size:13px}
+.day-name{font-weight:900;color:#888}.day{font-weight:650}.day.today{background:#ffe1ec;color:var(--pink-dark);font-weight:950}.day.birthday{background:var(--pink);color:white;font-weight:950}.day.empty{background:transparent}
+.calendar-legend{font-size:13px;color:var(--muted);margin:12px 3px}
+.overlay{position:fixed;inset:0;background:#160b13a8;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.overlay.show{display:flex}.modal{width:min(100%,420px);background:white;border-radius:26px;padding:25px;box-shadow:0 20px 70px #0004}
+.modal h2{margin:0 0 8px;color:var(--pink-dark);font-size:27px}.modal p{color:var(--muted);line-height:1.5}
+.modal label{display:block;font-weight:800;margin:18px 0 8px}.modal input{width:100%;padding:14px;border:1px solid #d9cbd1;border-radius:13px;background:#fff;font-size:17px}
+.modal .btn{width:100%;margin-top:16px}.smallprint{text-align:center;color:#89818a;font-size:12px;margin-top:18px}
+.hidden{display:none!important}
+@media(min-width:650px){.hero{height:300px;padding:48px 38px}main{padding:30px 34px}.age-grid{gap:16px}.age-box{padding:28px 12px}.section-title{margin-top:32px}}
+
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#yearSelect{width:100%;padding:12px;font-size:18px;border-radius:13px;border:1px solid #d9cbd1;background:#fff;color:#222;margin:8px 0}
+.year-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:#fff;color:#222;border-radius:14px;padding:8px;text-align:center}
+.mini div{display:grid;grid-template-columns:repeat(7,1fr);font-size:10px;line-height:18px}
+.mini i{font-style:normal;border-radius:50%}.mini .t{outline:2px solid #c51f67}.mini .b{background:#c51f67;color:#fff}
+.list{max-height:340px;overflow:auto;background:#fff;color:#222;border-radius:16px;padding:4px 14px}
+.list p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:9px 0;border-bottom:1px solid #eee;font-size:13px}
+.list .cur{color:#c51f67;font-weight:800}
+.hero{height:auto;aspect-ratio:16/9;padding:22px 24px}.hero:before{height:36%}.hero p{margin-top:8px;font-size:13px;max-width:75%}.hills{bottom:8px}
+.countdown{background:none;box-shadow:none;padding:0;gap:8px;color:inherit}
+.time-unit{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:22px 4px 18px}
+.time-unit strong{background:none;color:var(--pink);padding:0;border-radius:0;font-size:clamp(28px,8vw,48px)}
+.time-unit span{color:inherit;font-size:clamp(12px,3.2vw,18px);letter-spacing:0;font-weight:650;text-transform:lowercase}
+.year-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+.mini{padding:6px 3px;min-width:0}.mini strong{font-size:12px;color:var(--pink)}.mini div{font-size:8.5px;line-height:16px}
+#tYear{font-size:clamp(28px,7.5vw,48px)}
+.bday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0;padding:22px 18px;border-radius:26px;background:linear-gradient(135deg,#fff,#ffe1ec);border:2px solid #fff;box-shadow:var(--shadow);text-align:center;color:#21191e}
+.bday i{font-style:normal;font-size:30px}.bday span{display:block;font-size:13px;font-weight:650}
+.bday strong{display:block;margin-top:6px;color:var(--pink);font-size:clamp(17px,4.8vw,26px);font-weight:900}
+.tabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px}.tabs .tab{font-size:12px;padding-left:2px;padding-right:2px;min-width:0}
+.yearbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0}
+.yearbar button{width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:var(--pink);font-size:28px;box-shadow:var(--shadow)}
+#yearSelect{flex:1;appearance:none;-webkit-appearance:none;border:0;background:none;text-align:center;text-align-last:center;color:var(--pink);font:900 58px Georgia,serif;letter-spacing:3px;margin:0;padding:0}
+.addbox{background:#fff;color:#21191e;border-radius:26px;padding:16px;box-shadow:var(--shadow)}
+.addbox input{width:100%;box-sizing:border-box;padding:13px;margin-bottom:10px;border:1px solid #d9cbd1;border-radius:13px;font-size:16px;background:#fff;color:#21191e}.addbox .btn{width:100%}
+.cd{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:26px;background:var(--bg);color:var(--fg);box-shadow:var(--shadow)}
+.ring{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),#8883 0)}
+.ring b{width:72px;height:72px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:25px;font-weight:900}
+.cd div.info{flex:1;min-width:0;overflow-wrap:anywhere}.info strong{display:block;font-size:19px}.info span{display:block;font-size:13px;margin-top:4px}
+.cd button{border:0;background:#8882;color:inherit;border-radius:12px;padding:8px}
+.big{padding:16px 10px}.big div{font-size:17px;line-height:42px}.big i{width:42px;height:42px;justify-self:center}
+.today{text-align:center;background:#c51f67;color:#fff;border-radius:26px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}.today span{display:block;font-size:13px;font-weight:700}.today strong{font-size:clamp(20px,6vw,30px);font-weight:900}
+.ymd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.addbox label{display:block;font-weight:800;font-size:13px}.addbox label input{margin-top:4px}
+body,button,input,select,#yearSelect{font-family:Montserrat,system-ui,sans-serif!important}
+body{font-weight:500}
+.section-title,.info strong,.mini strong,.calendar-title,.modal h2{color:#922548!important;font-weight:900!important;text-transform:uppercase}
+.age-box strong,.time-unit strong,.stat strong,.next-card strong,.bday strong,.ring b,#yearSelect{color:#b93762!important;font-weight:900!important}
+.age-box span,.time-unit span,.stat span,.next-card span,.bday span,.info span{color:#2b2022!important;font-weight:500!important;text-transform:lowercase;letter-spacing:0!important}
+.cd{--bg:#fff!important;--fg:#2b2022!important;--ac:#b93762!important}
+#agePanel .next-card{background:var(--card)!important;color:#2b2022!important;border-radius:26px;box-shadow:var(--shadow);text-align:center}
+.mini i.t{background:#ff0066;color:#fff;font-weight:900;outline:2px solid #922548}
+.hero #lesson{margin-top:6px;font-weight:700}
+.tabs{grid-template-columns:repeat(5,1fr)!important}.tabs .tab{font-size:10.5px!important}
+.progress{height:18px!important;border-radius:6px!important;background:#f6d3df!important;overflow:hidden;margin-bottom:8px}
+#yearProgress{height:100%;border-radius:6px;background:repeating-linear-gradient(45deg,#fff3 0 8px,#0000 8px 16px),linear-gradient(90deg,#ff8a3d,#ff0066,#922548)!important}
+.progrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#922548}
+.mini{border-radius:6px!important}.mini i{border-radius:3px!important}
+.track{background:radial-gradient(circle at top,#6b1224,#2a060e);border-radius:8px;padding:18px 8px;text-align:center;color:#fff}
+.track h2{margin:0;font-size:32px;font-weight:900;color:#ff9a45}.track p{margin:6px 0 12px;font-weight:700}
+.pick{display:flex;gap:8px;margin-bottom:14px}.pick input{flex:1;min-width:0;padding:11px;border:0;border-radius:6px;font-size:16px;background:#fff;color:#21191e}
+.pick button,#dReset{border:0;border-radius:6px;padding:11px 14px;background:#e8641c;color:#fff;font-weight:700}
+#dReset{margin-top:14px;background:#fff2}
+#dGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#dGrid button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:4px;background:#8e2320;color:#fff;font-size:10px;font-weight:700;box-shadow:inset 0 1px #fff3,0 2px #0006}
+#dGrid button.done{background:#ff8a1f;color:#2a060e}
+.track{background:#fff;color:#2b2022;border-radius:26px;box-shadow:var(--shadow)}
+.track h2{color:#922548;text-transform:uppercase}.track p{color:#2b2022}
+.pick input{border:1px solid #d9cbd1}
+.pick button{background:#c51f67}
+#dReset{background:#ffe1ec;color:#922548}
+#dGrid button{background:#ffe1ec;color:#922548;box-shadow:0 2px #e9bccd}
+#dGrid button.done{background:#c51f67;color:#fff;box-shadow:0 2px #922548}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap">
+</head>
+<body>
+<div class="app">
+<header class="hero">
+ <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+ <h1 id="greeting">Good morning</h1>
+ <p id="todayLine">Your personal age & birthday dashboard</p>
+ <p id="lesson">Small steps every day add up.</p>
+ <div class="hills"><span class="flower">🌷</span><span class="flower">🌼</span><span class="flower">🌸</span><span class="flower">🌺</span><span class="flower">🌷</span><span class="flower">🌼</span><span class="flower">🌸</span></div>
+</header>
+<main>
+<section id="agePanel" class="panel active">
+ <h2 class="section-title">YOUR AGE TODAY</h2>
+ <div class="age-grid">
+  <div class="age-box"><strong id="years">—</strong><span>years</span></div>
+  <div class="age-box"><strong id="months">—</strong><span>months</span></div>
+  <div class="age-box"><strong id="days">—</strong><span>days</span></div>
+ </div>
+ <h2 class="section-title">COUNTDOWN TO YOUR NEXT BIRTHDAY</h2>
+ <div class="countdown">
+  <div class="time-unit"><strong id="cdDays">—</strong><span>DAYS</span></div>
+  <div class="time-unit"><strong id="cdHours">—</strong><span>HOURS</span></div>
+  <div class="time-unit"><strong id="cdMins">—</strong><span>MIN</span></div>
+  <div class="time-unit"><strong id="cdSecs">—</strong><span>SEC</span></div>
+ </div>
+ <div class="progress"><div id="yearProgress"></div></div>
+ <div class="progrow"><span id="progPct"></span><span id="progLeft"></span></div>
+ <p class="note" id="birthdaySentence">Your next birthday will appear here.</p>
+ <h2 class="section-title">LIFE ANALYTICS</h2>
+ <div class="bday"><i>🎂</i><div><span>Your birthday</span><strong id="dobText">—</strong></div><i>🌸</i></div>
+ <div class="stats-grid">
+  <div class="stat"><strong id="totalYears">—</strong><span>YEARS LIVED</span></div>
+  <div class="stat"><strong id="totalMonths">—</strong><span>MONTHS LIVED</span></div>
+  <div class="stat"><strong id="totalWeeks">—</strong><span>WEEKS LIVED</span></div>
+  <div class="stat"><strong id="totalDays">—</strong><span>DAYS LIVED</span></div>
+  <div class="stat"><strong id="totalHours">—</strong><span>HOURS LIVED</span></div>
+  <div class="stat"><strong id="totalMinutes">—</strong><span>MINUTES LIVED</span></div>
+  <div class="stat"><strong id="totalSeconds">—</strong><span>SECONDS LIVED</span></div>
+  <div class="stat"><strong id="nextAge">—</strong><span>AGE ON NEXT BIRTHDAY</span></div>
+ </div>
+ <div class="next-card"><strong id="nextBirthdayText">Your next birthday</strong><span>UPCOMING BIRTHDAY</span></div>
+ <div class="actions"><button class="btn btn-light" id="changeDob">Change date of birth</button></div>
+ <p class="smallprint">Your birthday is saved only in this browser on this device.</p>
+</section>
+<section id="calendarPanel" class="panel">
+ <div class="yearbar"><button id="yPrev" aria-label="Previous year">‹</button> <select id="yearSelect" aria-label="Year"></select><button id="yNext" aria-label="Next year">›</button></div>
+ <p id="yearInfo" hidden></p>
+ <div class="year-grid" id="yearGrid"></div>
+</section>
+<section id="countPanel" class="panel">
+ <h2 class="section-title">My countdowns</h2>
+ <div class="addbox">
+  <input id="cName" maxlength="40" placeholder="Name, e.g. Exam" aria-label="Countdown name">
+  <label>Select date<input id="cWhen" type="date"></label>
+  <button class="btn btn-primary" id="cAdd">Add countdown</button>
+  <p id="cMsg" role="status"></p>
+ </div>
+ <div id="cList"></div>
+</section>
+<section id="monthPanel" class="panel">
+ <h2 class="section-title" id="mTitle"></h2>
+ <div class="today"><span>Today</span><strong id="todayBig"></strong></div>
+ <div class="mini big"><div id="mGrid"></div></div>
+</section>
+<section id="daysPanel" class="panel">
+ <div class="track">
+  <h2 id="dTitle"></h2>
+  <p id="dCount"></p>
+  <div class="pick"><input id="dNum" type="number" min="1" max="1000" inputmode="numeric" aria-label="Number of days"><button id="dSet">Show days</button></div>
+  <div id="dGrid"></div>
+  <button id="dReset">Clear all marks</button>
+ </div>
+</section>
+<nav class="tabs">
+ <button class="tab active" id="ageTab">My age</button>
+ <button class="tab" id="calendarTab">Calendar</button>
+ <button class="tab" id="countTab">Countdowns</button>
+ <button class="tab" id="monthTab">Month</button>
+ <button class="tab" id="daysTab">Tracker</button>
+</nav>
+</main>
+</div>
+<div class="overlay" id="setupOverlay">
+ <div class="modal">
+  <h2 id="modalTitle">Welcome!</h2>
+  <p id="modalText">Enter your date of birth once. Your age and birthday countdown will update automatically.</p>
+  <label for="dobInput">Your date of birth</label>
+  <input type="date" id="dobInput" min="1900-01-01">
+  <button class="btn btn-primary" id="saveDob">Save my birthday</button>
+  <p class="smallprint">Saved privately on this device using your browser storage.</p>
+ </div>
+</div>
+<script>
+(()=>{
+ const KEY='myAgeBirthdayDOB_v1';
+ const $=id=>document.getElementById(id);
+ let dob=null, viewDate=new Date();
+ const fmt=(d,opts={day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFormat(undefined,opts).format(d);
+ const pad=n=>String(n).padStart(2,'0');
+ const comma=n=>Math.floor(n).toLocaleString();
+ function parseDate(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d,0,0,0,0);return Number.isNaN(x.getTime())?null:x}
+ function dateValue(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+ function birthdayInYear(year){const m=dob.getMonth(),day=dob.getDate();return new Date(year,m,day,0,0,0,0)}
+ function addMonthsClamped(date,n){const targetMonth=date.getMonth()+n;const first=new Date(date.getFullYear(),targetMonth,1);const last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();return new Date(first.getFullYear(),first.getMonth(),Math.min(date.getDate(),last),date.getHours(),date.getMinutes(),date.getSeconds(),date.getMilliseconds())}
+ function ageParts(now){
+  let y=now.getFullYear()-dob.getFullYear();
+  let anchor=new Date(dob.getFullYear()+y,dob.getMonth(),dob.getDate(),dob.getHours(),dob.getMinutes(),dob.getSeconds());
+  if(anchor>now){y--;anchor=new Date(dob.getFullYear()+y,dob.getMonth(),dob.getDate(),dob.getHours(),dob.getMinutes(),dob.getSeconds())}
+  let m=0, cursor=anchor;
+  while(m<11){const next=addMonthsClamped(cursor,1);if(next>now)break;cursor=next;m++}
+  const ms=now-cursor, d=Math.floor(ms/86400000);
+  return {y,m,d};
+ }
+ function setText(id,value){$(id).textContent=value}
+ function render(){
+  if(!dob)return;
+  const now=new Date();
+  const parts=ageParts(now);
+  const nextYear=now>=birthdayInYear(now.getFullYear())?now.getFullYear()+1:now.getFullYear();
+  const next=birthdayInYear(nextYear);
+  const diff=Math.max(0,next-now);
+  const totalSeconds=Math.floor((now-dob)/1000), totalDays=Math.floor(totalSeconds/86400);
+  const totalMonths=(parts.y*12)+parts.m;
+  const prev=birthdayInYear(nextYear-1);
+  const cycle=Math.max(1,next-prev);
+  const progress=Math.max(0,Math.min(100,((now-prev)/cycle)*100));
+  setText('years',parts.y);setText('months',parts.m);setText('days',parts.d);
+  setText('cdDays',Math.floor(diff/86400000));setText('cdHours',pad(Math.floor(diff/3600000)%24));
+  setText('cdMins',pad(Math.floor(diff/60000)%60));setText('cdSecs',pad(Math.floor(diff/1000)%60));
+  $('yearProgress').style.width=progress+'%';
+  setText('progPct',progress.toFixed(1)+'% of this birthday year done');
+  setText('progLeft',Math.ceil(diff/86400000)+' days to go 🎂');
+  setText('birthdaySentence',`You turn ${parts.y+1} on ${fmt(next,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`);
+  setText('dobText',fmt(dob,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  setText('totalYears',parts.y);setText('totalMonths',comma(totalMonths));
+  setText('totalWeeks',comma(Math.floor(totalDays/7)));setText('totalDays',comma(totalDays));
+  setText('totalHours',comma(Math.floor(totalSeconds/3600)));setText('totalMinutes',comma(Math.floor(totalSeconds/60)));
+  setText('totalSeconds',comma(totalSeconds));setText('nextAge',parts.y+1);
+  setText('nextBirthdayText',`${fmt(next,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · in ${Math.ceil(diff/86400000)} days`);
+  const h=now.getHours();setText('greeting',h<12?'Good morning':h<17?'Good afternoon':'Good evening');
+  const lessons=['Small steps every day add up.','Progress matters more than perfection.','Be kind, including to yourself.','Start before you feel ready.','Time well spent is never wasted.','Listen more and you will learn more.','A calm mind makes better choices.','Keep the promises you make to yourself.','Ask when you don’t know.','Gratitude makes ordinary days richer.','Mistakes are lessons in disguise.','Rest is part of the work.'];
+  setText('lesson',lessons[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%lessons.length]);
+  setText('todayLine',fmt(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  renderCalendar();renderYears();
+ }
+ function renderCalendar(){}
+ let yearKey='';
+ function renderYears(){
+  const now=new Date(),y=+$('yearSelect').value,key=[y,dateValue(dob),dateValue(now)].join();
+  if(key===yearKey)return;yearKey=key;
+  let html='';
+  for(let m=0;m<12;m++){
+   let cells='SMTWTFS'.split('').map(c=>'<b>'+c+'</b>').join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
+   for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+    const b=y>=dob.getFullYear()&&dateValue(new Date(y,m,d))===dateValue(birthdayInYear(y));
+    const t=dateValue(new Date(y,m,d))===dateValue(now);
+    cells+='<i class="'+(t?'t':'')+'">'+d+'</i>';
+   }
+   html+='<section class="mini"><strong>'+fmt(new Date(y,m,1),{month:'long'})+'</strong><div>'+cells+'</div></section>';
+  }
+  $('yearGrid').innerHTML=html;
+  const age=y-dob.getFullYear();
+  setText('yearInfo',age<0?'This year is before you were born.':(age?'You turn '+age:'You were born')+' on '+fmt(birthdayInYear(y),{weekday:'long',day:'numeric',month:'long'})+'.');
+ }
+ function openSetup(isChange=false){$('modalTitle').textContent=isChange?'Change your birthday':'Welcome!';$('modalText').textContent=isChange?'Choose your correct date of birth. Your age analytics will recalculate automatically.':'Enter your date of birth once. Your age and birthday countdown will update automatically.';$('dobInput').value=dob?dateValue(dob):'';$('setupOverlay').classList.add('show')}
+ function save(){
+  const val=$('dobInput').value, selected=parseDate(val), now=new Date();
+  if(!selected){setText('modalText','Please select your date of birth.');return}
+  if(selected>now){setText('modalText','Date of birth cannot be in the future.');return}
+  if(selected.getFullYear()<1900){setText('modalText','Please choose a date from 1900 onward.');return}
+  try{localStorage.setItem(KEY,val)}catch(e){}
+  dob=selected;$('setupOverlay').classList.remove('show');viewDate=new Date();render();
+ }
+ for(let y=1900;y<=2126;y++)$('yearSelect').add(new Option(y,y));
+ $('yearSelect').value=new Date().getFullYear();
+ $('yearSelect').addEventListener('change',()=>{if(dob)renderYears()});
+ $('saveDob').addEventListener('click',save);
+ $('changeDob').addEventListener('click',()=>openSetup(true));
+ $('dobInput').max=dateValue(new Date());
+ try{dob=parseDate(localStorage.getItem(KEY))}catch(e){dob=null}
+ if(dob&&dob<=new Date()){render()}else{dob=null;openSetup(false)}
+ setInterval(()=>{if(dob)render()},1000);
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),KEY='myCountdowns_v1';
+let list=[],armed=null,monthKey='';
+try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const themes=[['#fff','#21191e','#c51f67'],['#c51f67','#fff','#fff'],['#2b2530','#fff','#ff8fb8'],['#ffe1ec','#5a1031','#8e44ad'],['#e7efff','#1d2c55','#4f83b6']];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(list.map(({el,...c})=>c)))}catch(e){$('cMsg').textContent='This browser can’t save. Countdowns will be lost on closing.'}};
+function build(){
+ const box=$('cList');box.textContent='';
+ if(!list.length)box.innerHTML='<p class="note">No countdowns yet. Add your first one above.</p>';
+ list.forEach((c,n)=>{
+  const t=themes[n%themes.length],el=document.createElement('div');el.className='cd';
+  el.style.cssText='--bg:'+t[0]+';--fg:'+t[1]+';--ac:'+t[2];
+  el.innerHTML='<div class="ring"><b></b></div><div class="info"><strong></strong><span></span><span></span></div><button></button>';
+  el.querySelector('strong').textContent=c.name;
+  el.querySelectorAll('span')[1].textContent=new Date(c.to).toLocaleDateString(undefined,{dateStyle:'medium'});
+  const del=el.querySelector('button');del.textContent=armed===c.id?'Sure?':'✕';del.setAttribute('aria-label','Delete countdown');
+  del.onclick=()=>{if(armed===c.id){list=list.filter(x=>x.id!==c.id);save()}else armed=c.id;build()};
+  c.el=el;box.appendChild(el);
+ });
+ tick();
+}
+const midnight=x=>{const d=new Date(x);d.setHours(0,0,0,0);return d};
+function addM(d,n){const f=new Date(d.getFullYear(),d.getMonth()+n,1);f.setDate(Math.min(d.getDate(),new Date(f.getFullYear(),f.getMonth()+1,0).getDate()));return f}
+const word=(n,w)=>n+' '+w+(n===1?'':'s');
+function tick(){
+ const today=midnight(Date.now());
+ list.forEach(c=>{
+  if(!c.el)return;
+  const to=midnight(c.to),days=Math.max(0,Math.round((to-today)/864e5));
+  let m=0;while(addM(today,m+1)<=to)m++;
+  const d=days?Math.round((to-addM(today,m))/864e5):0;
+  c.el.querySelector('b').textContent=days?days+'d':'🎉';
+  c.el.querySelector('span').textContent=days?word(Math.floor(m/12),'year')+', '+word(m%12,'month')+', '+word(d,'day')+' left':to<today?'Date has passed':'Today’s the day';
+  c.el.querySelector('.ring').style.setProperty('--p',Math.max(0,Math.min(100,(Date.now()-c.from)/Math.max(1,to-c.from)*100)));
+ });
+ $('todayBig').textContent=today.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+ const t=new Date(),y=t.getFullYear(),m=t.getMonth();
+ if(monthKey!==t.toDateString()){
+  monthKey=t.toDateString();
+  $('mTitle').textContent=t.toLocaleString(undefined,{month:'long',year:'numeric'});
+  let h='SMTWTFS'.split('').map(x=>'<b>'+x+'</b>').join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++)h+='<i class="'+(d===t.getDate()?'b':'')+'">'+d+'</i>';
+  $('mGrid').innerHTML=h;
+ }
+}
+$('cAdd').onclick=()=>{
+ const name=$('cName').value.trim(),today=midnight(Date.now());
+ const end=$('cWhen').value?new Date($('cWhen').value+'T00:00'):null;
+ const to=end?end.getTime():NaN;
+ if(!name||!(to>today)||end.getFullYear()>2200){$('cMsg').textContent='Enter a name and select a future date.';return}
+ $('cMsg').textContent='';
+ list.push({id:Date.now(),name,from:Date.now(),to});
+ save();['cName','cWhen'].forEach(i=>$(i).value='');build();
+};
+const tabs=['age','calendar','count','month','days'];
+tabs.forEach(k=>$(k+'Tab').onclick=()=>tabs.forEach(x=>{$(x+'Panel').classList.toggle('active',x===k);$(x+'Tab').classList.toggle('active',x===k)}));
+const step=n=>{const y=$('yearSelect'),v=+y.value+n;if(v>=1900&&v<=2126){y.value=v;y.dispatchEvent(new Event('change'))}};
+$('yPrev').onclick=()=>step(-1);$('yNext').onclick=()=>step(1);
+build();setInterval(tick,1000);
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),KEY='myDayTracker_v1';
+let n=100,done=new Set(),armed=false;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v){n=v.n;done=new Set(v.done)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({n,done:[...done]}))}catch(e){}};
+function count(){const c=[...done].filter(x=>x<=n).length;$('dTitle').textContent=n+' days';$('dCount').textContent=c+' complete, '+(n-c)+' left'}
+function build(){
+ const g=$('dGrid');g.textContent='';
+ for(let i=1;i<=n;i++){
+  const b=document.createElement('button');b.textContent=String(i).padStart(2,'0');
+  b.className=done.has(i)?'done':'';b.setAttribute('aria-pressed',done.has(i));
+  b.onclick=()=>{done.has(i)?done.delete(i):done.add(i);b.className=done.has(i)?'done':'';b.setAttribute('aria-pressed',done.has(i));save();count()};
+  g.appendChild(b);
+ }
+ $('dNum').value=n;count();
+}
+$('dSet').onclick=()=>{const v=Math.floor(+$('dNum').value);if(v>=1&&v<=1000){n=v;save()}build()};
+$('dReset').onclick=()=>{if(armed){done.clear();save();build()}armed=!armed;$('dReset').textContent=armed?'Tap again to clear':'Clear all marks'};
+build();
+})();
+</script>
+</body>
+</html>
